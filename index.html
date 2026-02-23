@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision-Making Practice Tool</title>
+  <style>
+    :root {
+      --bg: #f6f0e6;
+      --panel: #fffdf9;
+      --text: #22252b;
+      --muted: #5f6068;
+      --accent: #0f766e;
+      --accent-2: #1d4ed8;
+      --error: #b91c1c;
+      --success: #166534;
+      --border: #d9cec1;
+      --progress-bg: #f8f3ea;
+      --scenario-bg: #fdebdc;
+      --question-bg: #eaf2ff;
+      --feedback-bg: #e9f8ee;
+      --choice-a: #ffe9ef;
+      --choice-b: #fff4df;
+      --choice-c: #e8f7ec;
+      --choice-d: #e9f0ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.65;
+      background: linear-gradient(180deg, #f7f2e9 0%, #fdfaf4 100%);
+      color: var(--text);
+      padding: 28px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 34px;
+      box-shadow: 0 10px 26px rgba(57, 41, 30, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 2rem;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin-top: 0;
+      margin-bottom: 22px;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .progress-wrap {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--progress-bg);
+      margin-bottom: 24px;
+    }
+
+    .progress-line {
+      margin: 4px 0;
+      font-weight: 700;
+    }
+
+    .scenario-card {
+      border: 2px solid #f0c9b7;
+      background: var(--scenario-bg);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .scenario-title,
+    .question-title,
+    .choices-title,
+    .feedback-title {
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: #0b3a53;
+    }
+
+    #scenarioText,
+    #questionText {
+      margin: 0;
+    }
+
+    .question-card {
+      border: 2px solid #c8d8f6;
+      background: var(--question-bg);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      border: 2px solid #b8bdc7;
+      color: #1c2330;
+      border-radius: 14px;
+      padding: 18px 18px;
+      font-size: 1rem;
+      line-height: 1.55;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      font-weight: 600;
+    }
+
+    .choice-a { background: var(--choice-a); }
+    .choice-b { background: var(--choice-b); }
+    .choice-c { background: var(--choice-c); }
+    .choice-d { background: var(--choice-d); }
+
+    .choice-btn:hover {
+      border-color: #7f8693;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn.selected {
+      border-width: 3px;
+      border-color: #1f4ea3;
+      box-shadow: 0 2px 10px rgba(31, 78, 163, 0.2);
+    }
+
+    .choice-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.75;
+      transform: none;
+    }
+
+    .choice-btn:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .action-btn {
+      border: 2px solid #0f4ea8;
+      background: #1d4ed8;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 12px 18px;
+      min-height: 54px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .action-btn.secondary {
+      background: #0f766e;
+      border-color: #0e5e58;
+    }
+
+    .feedback {
+      border: 2px solid #bfe2ca;
+      border-radius: 16px;
+      padding: 20px 22px;
+      background: var(--feedback-bg);
+      min-height: 150px;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .feedback.fade-in {
+      animation: feedbackFade 260ms ease;
+    }
+
+    @keyframes feedbackFade {
+      from {
+        opacity: 0.2;
+        transform: translateY(2px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #feedbackMessage {
+      margin: 0 0 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    #feedbackDetail,
+    #feedbackTeach {
+      margin: 6px 0;
+    }
+
+    .feedback details {
+      margin-top: 12px;
+      border: 1px solid #bfd6c8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f7fff9;
+    }
+
+    .feedback summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .feedback details p {
+      margin: 10px 0 0;
+    }
+
+    .wrong {
+      color: var(--error);
+    }
+
+    .correct {
+      color: var(--success);
+    }
+
+    .locked-note {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 2px solid #f5d0a8;
+      color: #7c2d12;
+      font-weight: 700;
+    }
+
+    .done-note {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 2px solid #86efac;
+      color: #14532d;
+      font-weight: 800;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 12px; }
+      .container { padding: 18px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Business Decision-Making Practice</h1>
+    <p class="subtitle"><strong>Goal:</strong> Build stronger decision skills using scenarios based on your <strong>Decision Making Unit</strong> (rational model, bounded rationality, satisficing, heuristics, and bias checks).</p>
+
+    <section class="progress-wrap" aria-live="polite">
+      <p class="progress-line" id="levelIndicator"></p>
+      <p class="progress-line" id="correctIndicator"></p>
+      <p class="progress-line" id="questionIndicator"></p>
+    </section>
+
+    <section class="scenario-card">
+      <p class="scenario-title">Scenario</p>
+      <p id="scenarioText"></p>
+    </section>
+
+    <section class="question-card">
+      <p class="question-title">Question</p>
+      <p id="questionText"></p>
+    </section>
+
+    <section>
+      <p class="choices-title">Choose one answer (A, B, C, or D):</p>
+      <div class="choices" id="choicesContainer"></div>
+      <div class="action-row">
+        <button id="checkAnswerBtn" class="action-btn" type="button">Check Answer</button>
+        <button id="nextQuestionBtn" class="action-btn secondary" type="button" disabled>Next Question</button>
+      </div>
+    </section>
+
+    <section class="feedback" aria-live="polite">
+      <p class="feedback-title">Feedback</p>
+      <p id="feedbackMessage">Select an answer to begin.</p>
+      <p id="feedbackDetail"></p>
+      <p id="feedbackTeach"></p>
+    </section>
+
+    <div id="statusNote"></div>
+  </div>
+
+  <script>
+    const PASS_COUNT = 6;
+
+    const levels = [
+      {
+        name: "Level 1: Foundational Decision Making (From Unit Concepts)",
+        questions: [
+          {
+            scenario: "You are on a student consulting team choosing a vendor for a simulation project due Friday. Your budget is capped at $2,000, and the client has warned that any delay will reduce your grade. One teammate wants to pick the first acceptable quote to save time, while another wants a structured process.",
+            prompt: "Which action should you take right now to follow the rational decision-making model?",
+            options: {
+              A: "Pick the vendor your friend recommends so you can move quickly.",
+              B: "Define the problem, set criteria, generate options, compare evidence, then choose.",
+              C: "Choose the lowest price first, then decide whether quality matters later.",
+              D: "Wait until the deadline and pick whatever option is still open."
+            },
+            correct: "B",
+            hints: {
+              A: "A single recommendation skips critical analysis steps in the rational model.",
+              C: "The unit emphasizes using multiple criteria, not one criterion first and the rest later.",
+              D: "Delaying does not equal a structured process and usually reduces decision quality."
+            },
+            explanation: "The rational model in your unit is a step-by-step process: clarify the problem, define criteria, generate alternatives, evaluate evidence, and choose.",
+            reinforcement: "Foundational concept: high-quality decisions are usually designed, not guessed."
+          },
+          {
+            scenario: "Your team must choose one marketing idea before tomorrow's presentation. Two members want to vote immediately to stop the conflict, while others say you have not compared alternatives. The teacher will grade your decision process, not just the final choice.",
+            prompt: "What should the team do first to make this decision explicit and well-structured?",
+            options: {
+              A: "Agree, because fast voting always creates better decisions.",
+              B: "Ask everyone for one idea only and then stop discussion.",
+              C: "Generate multiple alternatives first, then compare pros and cons with evidence.",
+              D: "Choose the idea suggested by the most confident speaker."
+            },
+            correct: "C",
+            hints: {
+              A: "Speed alone is not a quality standard in the rational model.",
+              B: "Stopping early limits alternatives and can trap the team in a weak choice.",
+              D: "Confidence is not the same as evidence."
+            },
+            explanation: "Your unit highlights that quality improves when decision-makers examine several alternatives before choosing.",
+            reinforcement: "Decision concept: broader alternatives reduce blind spots."
+          },
+          {
+            scenario: "You need to buy software for the club by the end of today so training can start tomorrow. You have incomplete feature data and only a few hours to compare options. Waiting for perfect information could cause the whole launch to slip.",
+            prompt: "Given these limits, which option best applies bounded rationality to this decision?",
+            options: {
+              A: "Assume perfect information exists and keep searching forever.",
+              B: "Acknowledge limits in time/info and make the best workable choice under those constraints.",
+              C: "Ignore constraints and pretend your decision environment is ideal.",
+              D: "Choose randomly because no one can ever decide under uncertainty."
+            },
+            correct: "B",
+            hints: {
+              A: "Bounded rationality accepts limits rather than chasing impossible perfect information.",
+              C: "Ignoring constraints makes the decision process less realistic and less useful.",
+              D: "Bounded rationality still uses reason; it is not random selection."
+            },
+            explanation: "The unit describes bounded rationality as making decisions with limited information, time, and cognitive capacity.",
+            reinforcement: "Decision concept: realistic decisions are constrained decisions."
+          },
+          {
+            scenario: "Your operations class is selecting a venue, and the booking deadline is in 30 minutes. One option already meets safety, cost, and capacity minimums, but another might be better if you keep searching. The team is split between speed and optimization.",
+            prompt: "What concept best describes choosing the first option that meets your minimum criteria?",
+            options: {
+              A: "Optimization",
+              B: "Anchoring",
+              C: "Satisficing",
+              D: "Escalation of commitment"
+            },
+            correct: "C",
+            hints: {
+              A: "Optimization seeks the best possible option, not a good-enough stopping point.",
+              B: "Anchoring is about first-number influence, not stopping when minimum needs are met.",
+              D: "Escalation is staying with a failing path, which is a different bias pattern."
+            },
+            explanation: "Satisficing means selecting an option that meets acceptable criteria instead of searching for the absolute best option.",
+            reinforcement: "Decision concept: satisficing can be smart when constraints are tight."
+          },
+          {
+            scenario: "You are comparing two internship offers, and the first recruiter opens with an unusually high salary number. The second offer has better mentorship and role fit, but it now feels weaker because of that first figure. You must respond by tonight.",
+            prompt: "Which bias is most likely influencing your judgment in this situation?",
+            options: {
+              A: "Confirmation bias",
+              B: "Anchoring bias",
+              C: "Overconfidence bias",
+              D: "Hindsight bias"
+            },
+            correct: "B",
+            hints: {
+              A: "Confirmation bias is about seeking supporting evidence for beliefs, not first-number pull.",
+              C: "Overconfidence is overestimating your accuracy, not numerical starting-point effects.",
+              D: "Hindsight concerns how we judge events after outcomes are known."
+            },
+            explanation: "Anchoring happens when an initial number strongly shapes later judgment, even when better comparison data is available.",
+            reinforcement: "Decision concept: first numbers can distort final choices."
+          },
+          {
+            scenario: "Your group is preparing a proposal for a client who warned that weak assumptions will damage trust. During research, teammates keep sharing only evidence that supports your preferred plan and dismiss contradictory data. The deadline is close, so no one wants to reopen debate.",
+            prompt: "Which concept from the unit best explains this evidence-selection pattern?",
+            options: {
+              A: "Confirmation bias",
+              B: "Satisficing",
+              C: "Rational model",
+              D: "Premortem analysis"
+            },
+            correct: "A",
+            hints: {
+              B: "Satisficing is a stopping rule, not selective evidence filtering.",
+              C: "The rational model requires balanced evaluation, not one-sided proof collecting.",
+              D: "Premortem asks what could fail; this group is doing the opposite."
+            },
+            explanation: "Confirmation bias occurs when decision-makers search for support and discount contradictory evidence.",
+            reinforcement: "Decision concept: actively look for disconfirming evidence to improve quality."
+          }
+        ]
+      },
+      {
+        name: "Level 2: Intermediate Complexity (Applying Unit Frameworks)",
+        questions: [
+          {
+            scenario: "Your team has spent three months building an app concept with weak pilot results. Investors expect an update this week, and morale is low. Several teammates argue you must continue because stopping would waste all prior effort.",
+            prompt: "What is the most accurate diagnosis of this decision pattern?",
+            options: {
+              A: "This is healthy persistence and proves strong strategy.",
+              B: "This is sunk-cost thinking and potential escalation of commitment.",
+              C: "This is a rational model because the team worked hard.",
+              D: "This is satisficing because the team has many options."
+            },
+            correct: "B",
+            hints: {
+              A: "Persistence can be useful, but the unit warns that past investment can trap decisions.",
+              C: "Effort alone does not mean a process is rational or evidence-based.",
+              D: "Satisficing is selecting an acceptable option, not sticking with a failing one."
+            },
+            explanation: "The unit’s bias section highlights sunk-cost logic: continuing mainly because you have already invested resources.",
+            reinforcement: "Decision concept: evaluate future value, not past spending."
+          },
+          {
+            scenario: "A manager says, \"I trust my gut, so we should skip formal analysis.\" The board needs a recommendation tomorrow, and the decision affects staffing and budget. You need a response that is practical under time pressure.",
+            prompt: "Which response should you give to balance intuition with the unit's decision framework?",
+            options: {
+              A: "Intuition should replace all analysis in important decisions.",
+              B: "Analysis is always perfect and intuition is never useful.",
+              C: "Use intuition as input, but validate it with evidence and structured checks.",
+              D: "Ignore both intuition and data; delay until certainty is complete."
+            },
+            correct: "C",
+            hints: {
+              A: "The unit does not support intuition-only decisions for complex choices.",
+              B: "The unit presents limits in rational analysis too; extremes are usually weak.",
+              D: "Waiting for perfect certainty is unrealistic under bounded rationality."
+            },
+            explanation: "The unit contrasts ideal rational models with real-world limits, encouraging structured evidence even when intuition is involved.",
+            reinforcement: "Decision concept: combine judgment and process discipline."
+          },
+          {
+            scenario: "You are negotiating a scholarship package, and the first number presented becomes your mental baseline. Other components, like housing and mentorship, are getting less attention because of that first figure. You must accept or decline within 24 hours.",
+            prompt: "What should you do next to reduce anchoring and make a better decision?",
+            options: {
+              A: "Accept immediately so the anchor cannot change.",
+              B: "Generate independent benchmarks before comparing offers.",
+              C: "Use only your first emotional reaction.",
+              D: "Avoid all numbers and decide by instinct."
+            },
+            correct: "B",
+            hints: {
+              A: "Immediate acceptance can lock in anchor effects without proper evaluation.",
+              C: "Emotion-only evaluation increases vulnerability to bias.",
+              D: "Avoiding data weakens, not strengthens, judgment quality."
+            },
+            explanation: "A key debiasing tactic is to create external reference points before making comparative judgments.",
+            reinforcement: "Decision concept: independent benchmarks reduce anchor distortion."
+          },
+          {
+            scenario: "Your team must choose one supplier in two days to avoid a contract penalty. Full optimization across every vendor is not possible with current time and data limits. You still need a defensible method, not a random pick.",
+            prompt: "Which approach best uses bounded rationality without becoming careless?",
+            options: {
+              A: "Choose the first supplier listed and skip all criteria.",
+              B: "Set minimum acceptable criteria, screen options fast, then pick the first one that meets those criteria.",
+              C: "Delay until complete information appears, no matter the deadline.",
+              D: "Use no process because constraints make process impossible."
+            },
+            correct: "B",
+            hints: {
+              A: "No criteria means low decision quality and avoidable error.",
+              C: "The unit emphasizes acting under limits, not waiting for impossible perfection.",
+              D: "Constraints require adapted process, not process abandonment."
+            },
+            explanation: "This reflects satisficing under bounded rationality: define thresholds, then make a timely acceptable choice.",
+            reinforcement: "Decision concept: quality under constraints comes from smart structure."
+          },
+          {
+            scenario: "Your group often uses a shortcut: \"If a job pays more, take it.\" After two poor role-fit outcomes, stress and turnover risk are rising for members who followed that rule. Another set of offers must be chosen this week.",
+            prompt: "Based on the unit, what is the strongest next step before deciding again?",
+            options: {
+              A: "Keep the shortcut unchanged because rules should never be revised.",
+              B: "Replace all shortcuts with random choices.",
+              C: "Audit the heuristic, identify what it ignores, and add missing criteria.",
+              D: "Blame one teammate and keep the same rule."
+            },
+            correct: "C",
+            hints: {
+              A: "The unit treats heuristics as tools that must be evaluated, not fixed forever.",
+              B: "Randomness is not a replacement for flawed heuristics.",
+              D: "Blame avoids improving the actual decision rule."
+            },
+            explanation: "The unit’s reflection asks students to examine where heuristics help and where they hide key information.",
+            reinforcement: "Decision concept: improve heuristics by testing outcomes."
+          },
+          {
+            scenario: "In a planning meeting, no one challenges the leader's idea even though delivery risks are obvious. The client launch date is fixed, so a bad decision will be visible quickly. People are staying quiet to avoid tension.",
+            prompt: "What action should you take now to improve decision quality under this pressure?",
+            options: {
+              A: "Move ahead quickly to preserve team harmony.",
+              B: "Invite disconfirming evidence and assign a devil’s-advocate role.",
+              C: "Remove risk discussion to stay positive.",
+              D: "Ask only senior members for feedback."
+            },
+            correct: "B",
+            hints: {
+              A: "Harmony-only decisions often hide risk and bias.",
+              C: "Suppressing risk signals undermines decision quality.",
+              D: "Narrow input channels increase blind spots."
+            },
+            explanation: "The unit emphasizes guarding against biased reasoning by deliberately testing opposing evidence.",
+            reinforcement: "Decision concept: structured disagreement improves decision robustness."
+          }
+        ]
+      },
+      {
+        name: "Level 3: Advanced Scenarios (Bias Mitigation and Decision Design)",
+        questions: [
+          {
+            scenario: "You are leading a new service launch with a hard release date and meaningful reputational risk. The team is optimistic and mostly circulating positive evidence. If launch fails, renewal revenue is likely to drop.",
+            prompt: "Which advanced step should you run before committing to launch?",
+            options: {
+              A: "Launch now because team confidence is high.",
+              B: "Run a premortem: assume failure happened and identify the most likely causes first.",
+              C: "Ask only supporters to review the final plan.",
+              D: "Ignore evidence and trust momentum."
+            },
+            correct: "B",
+            hints: {
+              A: "Confidence can coexist with blind spots and bias.",
+              C: "Supporters-only review deepens confirmation bias risk.",
+              D: "Momentum is not a quality criterion."
+            },
+            explanation: "The unit references building systems such as premortems to surface hidden failure paths before committing.",
+            reinforcement: "Decision concept: advanced leaders design anti-bias checkpoints."
+          },
+          {
+            scenario: "Your company invested heavily in a product line, but new market data shows rapid decline. Finance is pressuring for a decision before next quarter, and leaders worry that exiting will look like failure. Continuing could consume funds needed for stronger bets.",
+            prompt: "What is the strongest strategic decision rule to apply now?",
+            options: {
+              A: "Continue investing because stopping would admit prior losses.",
+              B: "Evaluate only the money already spent and defend it.",
+              C: "Reassess based on forward-looking value and exit if expected future return is weak.",
+              D: "Delay indefinitely so no hard choice is made."
+            },
+            correct: "C",
+            hints: {
+              A: "This matches sunk-cost escalation, which the unit warns against.",
+              B: "Past cost is not the right primary driver for future choices.",
+              D: "Avoidance can increase losses in fast-changing conditions."
+            },
+            explanation: "Advanced decision quality comes from future-oriented evaluation, not attachment to prior commitments.",
+            reinforcement: "Decision concept: separate commitment from evidence."
+          },
+          {
+            scenario: "During a board review, one dramatic metric is shown first and dominates the room. Budget cuts will follow this meeting, so misjudgment has immediate consequences. Other indicators are getting minimal attention.",
+            prompt: "Which decision risk is most likely shaping this discussion?",
+            options: {
+              A: "Anchoring is narrowing judgment around an initial reference point.",
+              B: "Satisficing is improving long-term optimization.",
+              C: "Bounded rationality is solved completely.",
+              D: "No bias is possible in quantitative decisions."
+            },
+            correct: "A",
+            hints: {
+              B: "Satisficing is not the same as fixation on the first metric.",
+              C: "Bounded rationality cannot be fully eliminated.",
+              D: "Numbers can still be interpreted with bias."
+            },
+            explanation: "The unit’s anchoring examples show how first figures can distort later interpretation, even with data-rich decisions.",
+            reinforcement: "Decision concept: control framing order to reduce anchor effects."
+          },
+          {
+            scenario: "Your leadership team wants a repeatable process for major decisions across departments. Upcoming choices involve legal, budget, and client-risk tradeoffs, and inconsistency has caused expensive rework. You need a method teams can apply consistently.",
+            prompt: "Which option best matches the unit's recommendation for reducing bias at scale?",
+            options: {
+              A: "Rely on intuition and remove all checklists.",
+              B: "Build a short decision checklist with bias checks (for example, test opposite assumptions).",
+              C: "Use one fixed answer template and ignore context.",
+              D: "Avoid making high-stakes decisions when possible."
+            },
+            correct: "B",
+            hints: {
+              A: "The unit argues for systems that improve decisions over time, not less structure.",
+              C: "A rigid template without context can create new errors.",
+              D: "Leaders must decide; avoidance is not a viable governance method."
+            },
+            explanation: "The closing reflection in the unit asks learners to implement concrete routines, such as bias-check checklists and opposite-case tests.",
+            reinforcement: "Decision concept: process design can make judgment more reliable."
+          },
+          {
+            scenario: "Your team predicts demand with high certainty despite limited data and volatile conditions. Inventory commitments must be finalized this week, and over-ordering would be expensive. Team members are treating the forecast as nearly guaranteed.",
+            prompt: "What is the strongest diagnosis of the team's current judgment risk?",
+            options: {
+              A: "Overconfidence bias is likely inflating certainty.",
+              B: "The rational model is fully satisfied.",
+              C: "Anchoring guarantees correct forecasts.",
+              D: "This proves constraints do not matter."
+            },
+            correct: "A",
+            hints: {
+              B: "A rational process requires careful evidence quality, not certainty claims alone.",
+              C: "Anchoring does not improve forecast accuracy by itself.",
+              D: "Volatility and limited data are exactly the constraints the unit highlights."
+            },
+            explanation: "Overconfidence appears when decision-makers overestimate how accurate their judgment is under uncertainty.",
+            reinforcement: "Decision concept: calibrate confidence to evidence quality."
+          },
+          {
+            scenario: "You are coaching new managers who make high-stakes decisions under deadlines every week. They want a realistic growth path, not a promise of perfect decisions. Leadership expects measurable improvement by the end of term.",
+            prompt: "Which message should you emphasize as the unit's conclusion for long-term decision quality?",
+            options: {
+              A: "Perfect decision-makers exist if they avoid all risk.",
+              B: "Bias cannot be reduced, so training is unnecessary.",
+              C: "Use continuous reflection and practical anti-bias techniques to steadily improve decisions.",
+              D: "Only experts can use structured decision tools."
+            },
+            correct: "C",
+            hints: {
+              A: "The unit explicitly notes the goal is continuous improvement, not perfection.",
+              B: "The unit emphasizes actionable methods for bias reduction.",
+              D: "The unit is instructional and designed for learners to practice these tools."
+            },
+            explanation: "Your unit closes with the idea that better decisions come from repeated reflection and intentional practice with decision tools.",
+            reinforcement: "Decision concept: progress in decision-making is built through deliberate practice."
+          }
+        ]
+      }
+    ];
+
+    let currentLevelIndex = 0;
+    let currentQuestionIndex = 0;
+    let correctInLevel = 0;
+    let totalCorrect = 0;
+
+    const levelIndicator = document.getElementById("levelIndicator");
+    const correctIndicator = document.getElementById("correctIndicator");
+    const questionIndicator = document.getElementById("questionIndicator");
+    const scenarioText = document.getElementById("scenarioText");
+    const questionText = document.getElementById("questionText");
+    const choicesContainer = document.getElementById("choicesContainer");
+    const checkAnswerBtn = document.getElementById("checkAnswerBtn");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const feedbackPanel = document.querySelector(".feedback");
+    const feedbackMessage = document.getElementById("feedbackMessage");
+    const feedbackDetail = document.getElementById("feedbackDetail");
+    const feedbackTeach = document.getElementById("feedbackTeach");
+    const statusNote = document.getElementById("statusNote");
+    let selectedChoice = null;
+    let questionLocked = false;
+    let awaitingNext = false;
+    const choiceLetters = ["A", "B", "C", "D"];
+
+    function currentLevel() {
+      return levels[currentLevelIndex];
+    }
+
+    function currentQuestion() {
+      return currentLevel().questions[currentQuestionIndex];
+    }
+
+    function getChoiceIndex(letter) {
+      return choiceLetters.indexOf(letter);
+    }
+
+    function getChoiceRationale(question, letter) {
+      const index = getChoiceIndex(letter);
+      if (index < 0) return "";
+      return question.choiceRationales[index] || "";
+    }
+
+    function initializeChoiceRationales() {
+      levels.forEach((level) => {
+        level.questions.forEach((question) => {
+          if (Array.isArray(question.choiceRationales) && question.choiceRationales.length === 4) {
+            return;
+          }
+
+          question.choiceRationales = choiceLetters.map((letter) => {
+            if (letter === question.correct) {
+              return `<strong>Best match for the decision goal:</strong> ${question.explanation}`;
+            }
+
+            const hint = question.hints[letter] || "This option does not address the key constraint in the scenario.";
+            return `<strong>Not the best fit:</strong> ${hint}`;
+          });
+        });
+      });
+    }
+
+    function clearFeedback() {
+      feedbackMessage.className = "";
+      feedbackMessage.textContent = "Select an answer to continue.";
+      feedbackDetail.textContent = "";
+      feedbackTeach.textContent = "";
+    }
+
+    function animateFeedback() {
+      feedbackPanel.classList.remove("fade-in");
+      void feedbackPanel.offsetWidth;
+      feedbackPanel.classList.add("fade-in");
+    }
+
+    function setSelectedChoice(letter) {
+      if (questionLocked) return;
+      selectedChoice = letter;
+      const buttons = choicesContainer.querySelectorAll(".choice-btn");
+      buttons.forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.choice === letter);
+      });
+    }
+
+    function updateProgress() {
+      const levelNumber = currentLevelIndex + 1;
+      const qNum = Math.min(currentQuestionIndex + 1, PASS_COUNT);
+      levelIndicator.textContent = `Current Level: ${levelNumber} of 3 - ${currentLevel().name}`;
+      correctIndicator.textContent = `Correct in this level: ${correctInLevel} / ${PASS_COUNT} (required to unlock next level)`;
+      questionIndicator.textContent = `Question Progress in this level: ${qNum} / ${PASS_COUNT}`;
+    }
+
+    function renderQuestion() {
+      if (currentLevelIndex >= levels.length) {
+        showCompletion();
+        return;
+      }
+
+      const q = currentQuestion();
+      scenarioText.innerHTML = `<strong>Business Context:</strong> ${q.scenario}`;
+      questionText.innerHTML = `<strong>Decision Prompt:</strong> ${q.prompt}`;
+      selectedChoice = null;
+      questionLocked = false;
+      awaitingNext = false;
+      checkAnswerBtn.disabled = false;
+      nextQuestionBtn.disabled = true;
+
+      choicesContainer.innerHTML = "";
+      choiceLetters.forEach((letter) => {
+        const btn = document.createElement("button");
+        btn.className = `choice-btn choice-${letter.toLowerCase()}`;
+        btn.type = "button";
+        btn.dataset.choice = letter;
+        btn.innerHTML = `<strong>${letter}.</strong> ${q.options[letter]}`;
+        btn.addEventListener("click", () => setSelectedChoice(letter));
+        choicesContainer.appendChild(btn);
+      });
+
+      statusNote.innerHTML = "<div class='locked-note'>You must get <strong>6 correct</strong> in this level before moving on. Keep trying until correct.</div>";
+      updateProgress();
+      clearFeedback();
+    }
+
+    function checkSelectedAnswer() {
+      if (questionLocked) return;
+      if (!selectedChoice) {
+        feedbackMessage.className = "wrong";
+        feedbackMessage.textContent = "❌ Select an answer first";
+        feedbackDetail.innerHTML = "<strong>Teaching Hint:</strong> Choose A, B, C, or D, then press <strong>Check Answer</strong>.";
+        feedbackTeach.textContent = "";
+        animateFeedback();
+        return;
+      }
+
+      const q = currentQuestion();
+      const letter = selectedChoice;
+
+      if (letter !== q.correct) {
+        feedbackMessage.className = "wrong";
+        feedbackMessage.textContent = "❌ Try again";
+        feedbackDetail.innerHTML = `<strong>Teaching Hint:</strong> ${q.hints[letter]}`;
+        feedbackTeach.innerHTML = `<strong>Why this choice fails:</strong> ${getChoiceRationale(q, letter)}`;
+        animateFeedback();
+        return;
+      }
+
+      totalCorrect += 1;
+      correctInLevel += 1;
+      questionLocked = true;
+      awaitingNext = true;
+      checkAnswerBtn.disabled = true;
+      nextQuestionBtn.disabled = false;
+
+      feedbackMessage.className = "correct";
+      feedbackMessage.textContent = "✅ Correct";
+
+      const correctIndex = getChoiceIndex(q.correct);
+      const yourChoiceText = q.options[letter];
+      const correctRationale = q.choiceRationales[correctIndex];
+      const otherChoicesHtml = choiceLetters
+        .filter((choiceLetter) => choiceLetter !== q.correct)
+        .map((choiceLetter) => `<p><strong>${choiceLetter}:</strong> ${getChoiceRationale(q, choiceLetter)}</p>`)
+        .join("");
+
+      feedbackDetail.innerHTML = `<strong>Your choice:</strong> ${letter}. ${yourChoiceText}<br><strong>Why this works:</strong> ${correctRationale}`;
+      feedbackTeach.innerHTML = `<strong>Teaching Reinforcement:</strong> ${q.reinforcement}<details><summary>Show why the other choices are wrong ▼</summary>${otherChoicesHtml}</details>`;
+      animateFeedback();
+      updateProgress();
+
+      const buttons = choicesContainer.querySelectorAll(".choice-btn");
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+      });
+    }
+
+    function goToNextQuestion() {
+      if (!awaitingNext) return;
+      awaitingNext = false;
+      nextQuestionBtn.disabled = true;
+
+      if (correctInLevel >= PASS_COUNT) {
+        if (currentLevelIndex < levels.length - 1) {
+          currentLevelIndex += 1;
+          correctInLevel = 0;
+          currentQuestionIndex = 0;
+          statusNote.innerHTML = "<div class='done-note'>Level complete. You unlocked the next level. Keep going.</div>";
+          renderQuestion();
+        } else {
+          showCompletion();
+        }
+        return;
+      }
+
+      currentQuestionIndex += 1;
+      updateProgress();
+      renderQuestion();
+    }
+
+    function showCompletion() {
+      levelIndicator.textContent = "All levels complete";
+      correctIndicator.textContent = `Total correct answers: ${totalCorrect}`;
+      questionIndicator.textContent = "Excellent decision practice finished.";
+
+      scenarioText.innerHTML = "<strong>Completion:</strong> You completed Level 1, Level 2, and Level 3 by meeting each 6-correct requirement.";
+      questionText.innerHTML = "<strong>Next Step:</strong> Review your decision logic patterns and discuss tradeoffs with your class.";
+
+      choicesContainer.innerHTML = "";
+      feedbackMessage.className = "correct";
+      feedbackMessage.textContent = "✅ Program Complete";
+      feedbackDetail.innerHTML = "<strong>What you built:</strong> You practiced evidence-based, risk-aware, and strategic decision-making across increasing complexity.";
+      feedbackTeach.innerHTML = "<strong>Reinforcement:</strong> Strong decisions are clear on objectives, informed by data, and explicit about tradeoffs.";
+
+      statusNote.innerHTML = "<div class='done-note'>Great work. You successfully completed all decision-making levels.</div>";
+    }
+
+    checkAnswerBtn.addEventListener("click", checkSelectedAnswer);
+    nextQuestionBtn.addEventListener("click", goToNextQuestion);
+    initializeChoiceRationales();
+    renderQuestion();
+  </script>
+</body>
+</html>
